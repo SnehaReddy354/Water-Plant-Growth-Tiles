@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water Plant Growth Tiles</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #d9f3f4, #a8dce5);
+    min-height: 100vh;
+    padding: 25px;
+    color: #164b55;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #087e83;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #56777c;
+}
+
+.dashboard {
+    display: flex;
+    justify-content: space-around;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.stat {
+    background: #e5f7f5;
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+    flex: 1;
+    min-width: 130px;
+}
+
+.stat h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.stat p {
+    font-size: 24px;
+    font-weight: bold;
+    color: #07877d;
+}
+
+.tank {
+    background: linear-gradient(#8edbe8, #d6f5ec);
+    border: 5px solid #267b89;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.tank h2 {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 7px;
+}
+
+.tile {
+    aspect-ratio: 1;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid #82c7bf;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(17px, 3vw, 29px);
+    transition: background 0.3s, transform 0.3s;
+}
+
+.tile.planted {
+    background: #b9e8ad;
+    animation: appear 0.35s ease;
+}
+
+@keyframes appear {
+    from {
+        transform: scale(0.5);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+button {
+    padding: 13px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #07877d;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #05655e;
+}
+
+.reset {
+    background: #d65c4b;
+}
+
+.reset:hover {
+    background: #ad4035;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.legend {
+    background: #f0f9f5;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 20px;
+}
+
+.legend h3 {
+    margin-bottom: 12px;
+}
+
+.legend-item {
+    display: inline-block;
+    margin: 8px 15px 8px 0;
+    font-size: 14px;
+}
+
+.message {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 15px;
+    min-height: 22px;
+    color: #087e83;
+}
+
+.progress-container {
+    background: #d8e8e5;
+    height: 15px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #159d69;
+    transition: width 0.4s;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    .grid {
+        gap: 4px;
+    }
+
+    .tile {
+        border-radius: 4px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>🌿 Water Plant Growth Tiles</h1>
+        <p>Watch aquatic plants grow week by week!</p>
+    </header>
+
+    <div class="dashboard">
+
+        <div class="stat">
+            <h3>Current Week</h3>
+            <p id="week">0</p>
+        </div>
+
+        <div class="stat">
+            <h3>Planted Tiles</h3>
+            <p id="planted">4</p>
+        </div>
+
+        <div class="stat">
+            <h3>Growth</h3>
+            <p id="percentage">6%</p>
+        </div>
+
+    </div>
+
+    <div class="tank">
+
+        <h2>🐠 Aquarium Plant Grid</h2>
+
+        <div class="grid" id="plantGrid"></div>
+
+    </div>
+
+    <div class="controls">
+
+        <button id="nextButton" onclick="nextWeek()">
+            ➡ Next Week
+        </button>
+
+        <button class="reset" onclick="resetSimulation()">
+            ↻ Reset
+        </button>
+
+    </div>
+
+    <div>
+        <strong>Plant Growth Progress</strong>
+
+        <div class="progress-container">
+            <div class="progress" id="progressBar"></div>
+        </div>
+    </div>
+
+    <div class="legend">
+
+        <h3>🌱 Growth Legend</h3>
+
+        <div class="legend-item">
+            ⬜ Empty Tile
+        </div>
+
+        <div class="legend-item">
+            🌱 New Plant
+        </div>
+
+        <div class="legend-item">
+            🌿 Growing Plant
+        </div>
+
+        <div class="legend-item">
+            🌳 Mature Plant
+        </div>
+
+    </div>
+
+    <div class="message" id="message">
+        Simulation started. Click Next Week to begin!
+    </div>
+
+</div>
+
+<script>
+
+const ROWS = 6;
+const COLS = 8;
+const TOTAL = ROWS * COLS;
+const MAX_WEEKS = 12;
+
+let week = 0;
+
+let plants = new Set([
+    18, 21, 26, 29
+]);
+
+const grid = document.getElementById("plantGrid");
+
+function createGrid() {
+
+    grid.innerHTML = "";
+
+    for (let i = 0; i < TOTAL; i++) {
+
+        const tile = document.createElement("div");
+
+        tile.className = "tile";
+        tile.id = "tile-" + i;
+
+        grid.appendChild(tile);
+    }
+
+    updateDisplay();
+}
+
+function getNeighbors(index) {
+
+    const row = Math.floor(index / COLS);
+    const col = index % COLS;
+
+    const neighbors = [];
+
+    const directions = [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1]
+    ];
+
+    directions.forEach(([dr, dc]) => {
+
+        const newRow = row + dr;
+        const newCol = col + dc;
+
+        if (
+            newRow >= 0 &&
+            newRow < ROWS &&
+            newCol >= 0 &&
+            newCol < COLS
+        ) {
+            neighbors.push(newRow * COLS + newCol);
+        }
+    });
+
+    return neighbors;
+}
+
+function nextWeek() {
+
+    if (week >= MAX_WEEKS) {
+        document.getElementById("message").textContent =
+            "Maximum simulation period reached!";
+        return;
+    }
+
+    week++;
+
+    const newPlants = new Set(plants);
+
+    plants.forEach(index => {
+
+        const neighbors = getNeighbors(index);
+
+        neighbors.forEach(neighbor => {
+
+            if (
+                week % 2 === 0 &&
+                (neighbor + week) % 3 === 0
+            ) {
+                newPlants.add(neighbor);
+            }
+
+        });
+
+    });
+
+    plants = newPlants;
+
+    updateDisplay();
+
+    if (week >= MAX_WEEKS) {
+        document.getElementById("message").textContent =
+            "🌿 Simulation completed! Plants have finished growing.";
+    } else {
+        document.getElementById("message").textContent =
+            "🌱 Week " + week + ": Aquatic plants have spread!";
+    }
+
+}
+
+function updateDisplay() {
+
+    document.getElementById("week").textContent = week;
+
+    document.getElementById("planted").textContent =
+        plants.size;
+
+    const percentage = Math.round(
+        (plants.size / TOTAL) * 100
+    );
+
+    document.getElementById("percentage").textContent =
+        percentage + "%";
+
+    document.getElementById("progressBar").style.width =
+        percentage + "%";
+
+    for (let i = 0; i < TOTAL; i++) {
+
+        const tile = document.getElementById("tile-" + i);
+
+        if (plants.has(i)) {
+
+            tile.className = "tile planted";
+
+            if (week >= 6) {
+                tile.textContent = "🌳";
+            } else if (week >= 2) {
+                tile.textContent = "🌿";
+            } else {
+                tile.textContent = "🌱";
+            }
+
+        } else {
+
+            tile.className = "tile";
+            tile.textContent = "";
+
+        }
+    }
+
+    document.getElementById("nextButton").disabled =
+        week >= MAX_WEEKS;
+}
+
+function resetSimulation() {
+
+    week = 0;
+
+    plants = new Set([
+        18, 21, 26, 29
+    ]);
+
+    document.getElementById("message").textContent =
+        "Simulation reset! Start a new growing cycle.";
+
+    createGrid();
+}
+
+createGrid();
+
+</script>
+
+</body>
+</html>
